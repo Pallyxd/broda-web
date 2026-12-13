@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BRODA — Exclusive Clothes Anime | Ropa Holgada y Bordados de Alta Calidad</title>
+  <meta name="description" content="BRODA: Marca de ropa streetwear con bordados de alta densidad y siluetas holgadas inspiradas en el mejor anime. Envíos a todo el Perú.">
+  
+  <!-- Open Graph / Redes Sociales -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BRODA — Exclusive Clothes Anime">
+  <meta property="og:description" content="Streetwear de silueta holgada con bordados de alta definición. Drops exclusivos de anime.">
+  <meta property="og:image" content="assets/images/hero-showcase.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,800;0,900;1,900&family=Space+Mono:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Barra de Avisos Superior -->
+  <div class="announcement-bar">
+    ENVÍOS A TODO EL PERÚ 📦 • BORDADOS EXCLUSIVOS DE ALTA DENSIDAD • CORTE HOLGADO
+  </div>
+
+  <!-- Barra de Navegación -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#" class="nav-logo-text">BRODA</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#tienda" class="nav-link">Catálogo</a></li>
+          <li><a href="#personalizados" class="nav-link">Personalizados</a></li>
+          <li><a href="#tallas" class="nav-link">Guía de Tallas</a></li>
+          <li><a href="#faq" class="nav-link">Envíos & Pagos</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="#tienda" class="btn-pill btn-outline" style="padding: 0.5rem 1.4rem; font-size: 0.8rem;">Ver Drops</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section Monumental (Diseño Fiel a la Referencia) -->
+  <section class="hero-section">
+    <div class="container">
+      <!-- Título Monumental BRODA -->
+      <h1 class="hero-brand-title">BRODA</h1>
+
+      <!-- Showcase de Hoodies: Infinite Horizontal Marquee (Bucle Continuo CSS Puro) -->
+      <div class="hero-showcase hero-marquee" id="heroMarquee" aria-label="Galería continua de poleras exclusivas BRODA">
+        <div class="marquee-viewport">
+          <div class="marquee-track">
+            <!-- Grupo 1: Prendas originales -->
+            <div class="marquee-group">
+              <a href="#tienda" class="marquee-item" aria-label="Ver polera Gabumon en tienda">
+                <img src="assets/images/marquee/hoodie-1-gabumon.png" alt="Polera BRODA Gabumon" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" aria-label="Ver polera Akira en tienda">
+                <img src="assets/images/marquee/hoodie-2-akira.png" alt="Polera BRODA Akira" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" aria-label="Ver polera Goku SSJ en tienda">
+                <img src="assets/images/marquee/hoodie-3-goku.png" alt="Polera BRODA Goku SSJ" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" aria-label="Ver polera Rengoku en tienda">
+                <img src="assets/images/marquee/hoodie-4-rengoku.png" alt="Polera BRODA Rengoku" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" aria-label="Ver polera Kimetsu Trio en tienda">
+                <img src="assets/images/marquee/hoodie-5-kimetsu.png" alt="Polera BRODA Kimetsu Trio" draggable="false">
+              </a>
+            </div>
+            <!-- Grupo 2: Duplicado exacto para lograr bucle infinito sin saltos (Seamless Loop) -->
+            <div class="marquee-group" aria-hidden="true">
+              <a href="#tienda" class="marquee-item" tabindex="-1">
+                <img src="assets/images/marquee/hoodie-1-gabumon.png" alt="" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" tabindex="-1">
+                <img src="assets/images/marquee/hoodie-2-akira.png" alt="" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" tabindex="-1">
+                <img src="assets/images/marquee/hoodie-3-goku.png" alt="" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" tabindex="-1">
+                <img src="assets/images/marquee/hoodie-4-rengoku.png" alt="" draggable="false">
+              </a>
+              <a href="#tienda" class="marquee-item" tabindex="-1">
+                <img src="assets/images/marquee/hoodie-5-kimetsu.png" alt="" draggable="false">
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lema Técnico Streetwear -->
+      <p class="hero-subtitle">EXCLUSIVE CLOTHES ANIME</p>
+
+      <!-- Botones Principales Pill -->
+      <div class="hero-cta-group">
+        <a href="#tienda" class="btn-pill btn-primary">VER TIENDA</a>
+        <a href="#" id="heroWhatsAppBtn" target="_blank" rel="noopener noreferrer" class="btn-pill btn-primary">WHATSAPP</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo Interactivo por Serie (Google Sheets Sync) -->
+  <section id="tienda" class="catalog-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Colección Exclusiva</span>
+        <h2 class="section-title">DROPS DISPONIBLES</h2>
+        <p class="section-description">
+          Prendas de silueta holgada confeccionadas en algodón premium y bordadas con hilo de alta definición y durabilidad.
+        </p>
+      </div>
+
+      <!-- Filtros Dinámicos por Serie -->
+      <div id="seriesFilters" class="filter-wrapper" role="tablist" aria-label="Filtrar por serie de anime">
+        <!-- Generado dinámicamente por app.js -->
+      </div>
+
+      <!-- Cuadrícula de Productos -->
+      <div id="productsGrid" class="products-grid">
+        <!-- Renderizado dinámicamente por app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección: Bordados Personalizados -->
+  <section id="personalizados" class="custom-section">
+    <div class="container">
+      <div class="custom-grid">
+        <div>
+          <span class="custom-tag">Servicio Custom</span>
+          <h2 class="custom-title">¿TIENES TU PROPIO ANIME EN MENTE?</h2>
+          <p class="custom-p">
+            Bordamos tu personaje o ilustración favorita con fidelidad total y el acabado artesanal de alta densidad característico de BRODA.
+          </p>
+
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-text">
+                <h4>Envíanos tu diseño</h4>
+                <p>Mándanos la imagen, afiche o captura de tu anime por WhatsApp.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-text">
+                <h4>Digitalización y Matriz</h4>
+                <p>Calculamos el conteo de puntadas, seleccionamos los hilos y te enviamos la cotización exacta.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-text">
+                <h4>Bordado y Entrega</h4>
+                <p>Bordamos tu hoodie en el color y talla que elijas, y lo despachamos hasta tu puerta.</p>
+              </div>
+            </div>
+          </div>
+
+          <a href="#" id="customQuoteBtn" target="_blank" rel="noopener noreferrer" class="btn-pill btn-primary">
+            COTIZAR MI BORDADO
+          </a>
+        </div>
+
+        <div class="custom-visual-card">
+          <div style="font-family: var(--font-mono); font-size: 3rem; margin-bottom: 1rem;">🧵⚡</div>
+          <h3>PIEZAS 100% ÚNICAS</h3>
+          <p>
+            Trabajamos con matrices digitales personalizadas. Cada hilo es seleccionado para garantizar brillo, volumen y resistencia absoluta a los lavados.
+          </p>
+          <div style="display: inline-block; padding: 0.6rem 1.2rem; background: rgba(255,255,255,0.06); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: 0.82rem; color: #A7C7E7;">
+            Disponibilidad de cupos por semana
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección: Guía de Tallas (Streetwear Oversize: Poleras y Polos) -->
+  <section id="tallas" class="size-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Medidas Exactas</span>
+        <h2 class="section-title">GUÍA DE TALLAS</h2>
+        <p class="section-description">
+          Nuestras <strong>Poleras y Polos</strong> cuentan con un corte <strong>Oversize / Holgado</strong> pensado para máxima comodidad urbana. Tallas <strong>S a L</strong> en stock continuo y <strong>XL a consulta</strong>.
+        </p>
+      </div>
+
+      <!-- Pestañas Polera / Polo -->
+      <div class="size-guide-tabs">
+        <button type="button" class="filter-chip active" id="tabSizePolera" onclick="switchSizeGuide('polera')">🧥 POLERA OVERSIZE (S/. 95)</button>
+        <button type="button" class="filter-chip" id="tabSizePolo" onclick="switchSizeGuide('polo')">👕 POLO OVERSIZE (S/. 85)</button>
+      </div>
+
+      <!-- Tabla Poleras -->
+      <div class="size-table-card" id="sizeTablePolera">
+        <table class="size-table">
+          <thead>
+            <tr>
+              <th>Talla (Polera)</th>
+              <th>Ancho Pecho (cm)</th>
+              <th>Largo Total (cm)</th>
+              <th>Largo Manga (cm)</th>
+              <th>Disponibilidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>S</strong></td>
+              <td>58 cm</td>
+              <td>68 cm</td>
+              <td>56 cm</td>
+              <td>Inmediata</td>
+            </tr>
+            <tr>
+              <td><strong>M</strong></td>
+              <td>61 cm</td>
+              <td>71 cm</td>
+              <td>58 cm</td>
+              <td>Inmediata</td>
+            </tr>
+            <tr>
+              <td><strong>L</strong></td>
+              <td>64 cm</td>
+              <td>74 cm</td>
+              <td>60 cm</td>
+              <td>Inmediata</td>
+            </tr>
+            <tr>
+              <td><strong>XL</strong></td>
+              <td>67 cm</td>
+              <td>77 cm</td>
+              <td>62 cm</td>
+              <td><span style="color: var(--color-petro); font-family: var(--font-mono); font-size: 0.8rem;">Consultar stock</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tabla Polos -->
+      <div class="size-table-card" id="sizeTablePolo" style="display: none;">
+        <table class="size-table">
+          <thead>
+            <tr>
+              <th>Talla (Polo)</th>
+              <th>Ancho Pecho (cm)</th>
+              <th>Largo Total (cm)</th>
+              <th>Largo Manga (cm)</th>
+              <th>Disponibilidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>S</strong></td>
+              <td>55 cm</td>
+              <td>70 cm</td>
+              <td>23 cm</td>
+              <td>Inmediata</td>
+            </tr>
+            <tr>
+              <td><strong>M</strong></td>
+              <td>58 cm</td>
+              <td>73 cm</td>
+              <td>24 cm</td>
+              <td>Inmediata</td>
+            </tr>
+            <tr>
+              <td><strong>L</strong></td>
+              <td>61 cm</td>
+              <td>76 cm</td>
+              <td>25 cm</td>
+              <td>Inmediata</td>
+            </tr>
+            <tr>
+              <td><strong>XL</strong></td>
+              <td>64 cm</td>
+              <td>79 cm</td>
+              <td>26 cm</td>
+              <td><span style="color: var(--color-petro); font-family: var(--font-mono); font-size: 0.8rem;">Consultar stock</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="size-note">
+        * Las medidas pueden variar ± 1 a 2 cm debido a la confección textil. La talla XL se trabaja bajo consulta directa por WhatsApp.
+      </p>
+    </div>
+  </section>
+
+  <!-- Sección: Preguntas Frecuentes, Pagos y Envíos -->
+  <section id="faq" class="faq-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Información Útil</span>
+        <h2 class="section-title">PAGOS Y ENVÍOS</h2>
+        <p class="section-description">
+          Todo lo que necesitas saber antes de realizar tu pedido en BRODA.
+        </p>
+      </div>
+
+      <div class="faq-container">
+        <!-- FAQ 1 -->
+        <div class="faq-card open">
+          <div class="faq-header">
+            <h3 class="faq-title">¿Cuáles son los métodos de pago disponibles?</h3>
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-body">
+            Aceptamos pagos mediante <strong>Yape</strong>, <strong>Plin</strong> y transferencias bancarias directas (<strong>BCP, BBVA, Interbank</strong>). Al coordinar tu pedido por WhatsApp, te compartimos los datos de pago al instante.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-card">
+          <div class="faq-header">
+            <h3 class="faq-title">¿Hacen envíos a todo el Perú?</h3>
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-body">
+            ¡Sí! Realizamos envíos a todo el territorio nacional a través de <strong>Olva Courier</strong> y agencias <strong>Shalom</strong> (recojo en agencia o a domicilio según disponibilidad). En Lima Metropolitana contamos también con envíos express motorizados.
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-card">
+          <div class="faq-header">
+            <h3 class="faq-title">¿Cómo debo cuidar y lavar mi prenda bordada?</h3>
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-body">
+            Nuestros bordados están confeccionados con hilos resistentes de alta calidad. Para mantener tu prenda impecable:<br>
+            • Lavar con agua fría y la prenda al revés.<br>
+            • Usar ciclo suave o lavado a mano.<br>
+            • Secar a la sombra (no usar secadora a altas temperaturas).<br>
+            • Si vas a planchar, hazlo siempre del revés o con un paño sobre el bordado.
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-card">
+          <div class="faq-header">
+            <h3 class="faq-title">¿Cuánto demora la confección y entrega?</h3>
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-body">
+            Las prendas en stock se despachan en 24 a 48 horas hábiles. Para pedidos personalizados o bordados a pedido, el tiempo de digitalización de matriz y bordado es de 3 a 5 días hábiles antes del envío.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <div class="footer-logo">BRODA</div>
+          <p class="footer-slogan">EXCLUSIVE CLOTHES ANIME — STREETWEAR BORDADO</p>
+        </div>
+        <div class="footer-socials">
+          <a href="#" id="socialInstagramBtn" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram" aria-label="Instagram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+          <a href="#" id="socialTikTokBtn" target="_blank" rel="noopener noreferrer" class="social-link" title="TikTok" aria-label="TikTok">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.33 0 .64.06.93.16V9.08a6.34 6.34 0 0 0-.93-.07 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.33a8.28 8.28 0 0 0 4.77 1.48V7.36a4.85 4.85 0 0 1-1-.67z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 BRODA. Todos los derechos reservados. Streetwear holgado con bordados de alta calidad.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón Flotante Permanente de WhatsApp -->
+  <a href="#" id="floatingWhatsApp" target="_blank" rel="noopener noreferrer" class="floating-whatsapp" title="Contactar por WhatsApp" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 24 24">
+      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.311.045-.698.059-1.146-.086-.285-.093-.655-.234-1.127-.438-1.978-.859-3.264-2.843-3.363-2.972-.099-.13-.799-1.064-.799-2.031 0-.967.507-1.443.687-1.639.18-.197.394-.246.525-.246.132 0 .263.001.378.006.12.006.28-.046.438.334.164.394.558 1.361.607 1.46.05.099.083.214.017.346-.066.131-.099.213-.197.328-.099.115-.208.257-.297.345-.099.098-.202.204-.087.401.115.197.511.844 1.096 1.366.753.672 1.388.88 1.585.979.197.098.312.082.427-.05.115-.131.492-.574.624-.771.131-.197.263-.164.443-.098.18.066 1.146.541 1.343.64.197.098.328.147.377.23.049.082.049.475-.095.88z"/>
+    </svg>
+  </a>
+
+  <!-- Modal Lightbox de Zoom para Afiches / Bordados de Canva -->
+  <div id="zoomModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <button type="button" id="modalClose" class="modal-close-btn" aria-label="Cerrar visor">&times;</button>
+      <div class="modal-body">
+        <div id="modalViewTabs" class="modal-tabs" style="display: none;">
+          <!-- Pestañas dinámicas Polera / Polo / Solo Diseño -->
+        </div>
+        <div class="modal-img-wrapper">
+          <img id="modalImage" src="" alt="Detalle del bordado">
+        </div>
+        <div style="padding: 1.25rem 1.5rem; background: var(--color-white);">
+          <h4 id="modalTitle" style="font-family: var(--font-display); font-size: 1.2rem; font-weight: 900; text-transform: uppercase;"></h4>
+          <p id="modalSubtitle" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-gray-500); margin-top: 0.25rem;">
+            Acabado en alta densidad • Hilo premium resistente al lavado
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts en orden de dependencia -->
+  <script src="js/config.js"></script>
+  <script src="js/data-fallback.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Carpetas locales pesadas de exportación de Canva (se quedan en tu PC, no suben a GitHub ni Cloudflare)
+imagenes_canva/
+imagenes_listas_para_drive/
+
+# Secretos y variables de entorno (nunca subir API Keys)
+.env
+.env.*
+
+# Dependencias y archivos temporales del sistema operativo
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak

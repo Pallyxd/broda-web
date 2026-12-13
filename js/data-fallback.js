@@ -1,0 +1,102 @@
+/**
+ * BRODA — Catálogo de Respaldo y Demo v2.0 (Polera S/. 95 | Polo S/. 85 | Imagen de Diseño)
+ * Se carga de inmediato para una experiencia instantánea y como demo interactiva completa.
+ */
+window.FALLBACK_PRODUCTS = [
+  {
+    id: "luffy-wanted",
+    serie: "One Piece",
+    nombre: "Luffy Wanted Gear 5",
+    precioPolera: 95,
+    precioPolo: 85,
+    precio: 95,
+    imagenPolera: "assets/products/luffy-wanted-polera.png",
+    imagenPolo: "assets/products/luffy-wanted-polo.png",
+    imagenDiseno: "assets/products/luffy-wanted-diseno.png",
+    imagen: "assets/products/luffy-wanted.png",
+    colores: ["Negro", "Celeste", "Blanco"],
+    tallas: ["S", "M", "L", "XL (Consultar)"],
+    destacado: "SI",
+    estado: "Nuevo Drop"
+  },
+  {
+    id: "goku-ssj",
+    serie: "Dragon Ball",
+    nombre: "Goku SSJ Rage",
+    precioPolera: 95,
+    precioPolo: 85,
+    precio: 95,
+    imagenPolera: "assets/products/goku-ssj-polera.png",
+    imagenPolo: "assets/products/goku-ssj-polo.png",
+    imagenDiseno: "assets/products/goku-ssj-diseno.png",
+    imagen: "assets/products/goku-ssj.png",
+    colores: ["Negro", "Blanco", "Celeste"],
+    tallas: ["S", "M", "L", "XL (Consultar)"],
+    destacado: "SI",
+    estado: "Nuevo Drop"
+  },
+  {
+    id: "kaneda-akira",
+    serie: "Akira",
+    nombre: "Kaneda Cyberpunk",
+    precioPolera: 95,
+    precioPolo: 85,
+    precio: 95,
+    imagenPolera: "assets/products/kaneda-akira-polera.png",
+    imagenPolo: "assets/products/kaneda-akira-polo.png",
+    imagenDiseno: "assets/products/kaneda-akira-diseno.png",
+    imagen: "assets/products/kaneda-akira.png",
+    colores: ["Celeste", "Negro", "Blanco"],
+    tallas: ["S", "M", "L", "XL (Consultar)"],
+    destacado: "SI",
+    estado: "Disponible"
+  },
+  {
+    id: "gabumon-retro",
+    serie: "Digimon",
+    nombre: "Gabumon Vintage",
+    precioPolera: 95,
+    precioPolo: 85,
+    precio: 95,
+    imagenPolera: "assets/products/gabumon-retro-polera.png",
+    imagenPolo: "assets/products/gabumon-retro-polo.png",
+    imagenDiseno: "assets/products/gabumon-retro-diseno.png",
+    imagen: "assets/products/gabumon-retro.png",
+    colores: ["Negro", "Blanco", "Celeste"],
+    tallas: ["S", "M", "L", "XL (Consultar)"],
+    destacado: "SI",
+    estado: "Disponible"
+  },
+  {
+    id: "rengoku-flame",
+    serie: "Demon Slayer",
+    nombre: "Rengoku Flame",
+    precioPolera: 95,
+    precioPolo: 85,
+    precio: 95,
+    imagenPolera: "assets/products/rengoku-flame-polera.png",
+    imagenPolo: "assets/products/rengoku-flame-polo.png",
+    imagenDiseno: "assets/products/rengoku-flame-diseno.png",
+    imagen: "assets/products/rengoku-flame.png",
+    colores: ["Negro", "Blanco", "Gris"],
+    tallas: ["S", "M", "L", "XL (Consultar)"],
+    destacado: "SI",
+    estado: "Disponible"
+  },
+  {
+    id: "sailor-retro",
+    serie: "Sailor Moon",
+    nombre: "Sailor Moon Retro",
+    precioPolera: 95,
+    precioPolo: 85,
+    precio: 95,
+    imagenPolera: "assets/products/sailor-retro-polera.png",
+    imagenPolo: "assets/products/sailor-retro-polo.png",
+    imagenDiseno: "assets/products/sailor-retro-diseno.png",
+    imagen: "assets/products/sailor-retro.png",
+    colores: ["Celeste", "Blanco", "Negro"],
+    tallas: ["S", "M", "L", "XL (Consultar)"],
+    destacado: "NO",
+    estado: "Disponible"
+  }
+];
