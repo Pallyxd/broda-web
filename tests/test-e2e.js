@@ -77,6 +77,36 @@ const vercelConfig = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
 assert(vercelConfig.cleanUrls === true, "vercel.json must have cleanUrls enabled");
 console.log("✓ Vercel configuration valid");
 
+// 5. Check SEO, Open Graph, Favicon, robots.txt & sitemap.xml
+const requiredMetaSnippets = [
+  'rel="canonical" href="https://broda-peru.pages.dev/"',
+  'name="robots" content="index, follow"',
+  'name="theme-color" content="#0C0ED6"',
+  'rel="icon" type="image/svg+xml" href="assets/images/favicon.svg"',
+  'property="og:locale" content="es_PE"',
+  'property="og:url" content="https://broda-peru.pages.dev/"',
+  'property="og:image" content="https://broda-peru.pages.dev/assets/images/hero-showcase.png"',
+  'property="og:image:width" content="1024"',
+  'property="og:image:height" content="571"'
+];
+requiredMetaSnippets.forEach(snippet => {
+  assert(html.includes(snippet), `index.html must contain SEO/OG tag: ${snippet}`);
+});
+assert(!html.includes('name="twitter:'), "index.html must not contain Twitter Card tags");
+
+const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+assert(jsonLdMatch, "index.html must contain JSON-LD structured data");
+const jsonLd = JSON.parse(jsonLdMatch[1]);
+assert(jsonLd['@type'] === 'ClothingStore', "JSON-LD @type must be ClothingStore");
+assert(jsonLd.url === 'https://broda-peru.pages.dev/', "JSON-LD url must match production domain");
+
+assert(fs.existsSync(path.join(baseDir, 'assets/images/favicon.svg')), "favicon.svg must exist");
+const robotsTxt = fs.readFileSync(path.join(baseDir, 'robots.txt'), 'utf8');
+assert(robotsTxt.includes('https://broda-peru.pages.dev/sitemap.xml'), "robots.txt must reference sitemap.xml");
+const sitemapXml = fs.readFileSync(path.join(baseDir, 'sitemap.xml'), 'utf8');
+assert(sitemapXml.includes('<loc>https://broda-peru.pages.dev/</loc>'), "sitemap.xml must include production URL");
+console.log("✓ SEO, Open Graph, JSON-LD, favicon, robots.txt and sitemap.xml valid");
+
 console.log("\n==========================================");
-console.log(" ALL INTEGRITY & E2E CHECKS PASSED (4/4) ");
+console.log(" ALL INTEGRITY & E2E CHECKS PASSED (5/5) ");
 console.log("==========================================");
