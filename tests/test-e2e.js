@@ -107,6 +107,36 @@ const sitemapXml = fs.readFileSync(path.join(baseDir, 'sitemap.xml'), 'utf8');
 assert(sitemapXml.includes('<loc>https://broda-peru.pages.dev/</loc>'), "sitemap.xml must include production URL");
 console.log("✓ SEO, Open Graph, JSON-LD, favicon, robots.txt and sitemap.xml valid");
 
+// 6. Check Security Hardening (CSP, HSTS, XSS sanitization, internal file blocking)
+assert(!/\bonclick\s*=/i.test(html), "index.html must not contain inline onclick handlers (CSP-safe)");
+
+const headersTxt = fs.readFileSync(path.join(baseDir, '_headers'), 'utf8');
+[
+  'Strict-Transport-Security:',
+  'Cross-Origin-Opener-Policy: same-origin-allow-popups',
+  "Content-Security-Policy:",
+  "script-src 'self'",
+  "https://fonts.googleapis.com",
+  "https://fonts.gstatic.com",
+  "https://script.google.com",
+  "https://script.googleusercontent.com"
+].forEach(h => {
+  assert(headersTxt.includes(h), `_headers must include "${h}"`);
+});
+
+const appJs = fs.readFileSync(path.join(baseDir, 'js/app.js'), 'utf8');
+assert(appJs.includes('function escapeHtml('), "app.js must define escapeHtml");
+assert(appJs.includes('function sanitizeImageUrl('), "app.js must define sanitizeImageUrl");
+assert(appJs.includes("getElementById('tabSizePolera')"), "app.js must bind tabSizePolera click event");
+
+const routesJson = JSON.parse(fs.readFileSync(path.join(baseDir, '_routes.json'), 'utf8'));
+assert(routesJson.version === 1 && Array.isArray(routesJson.include), "_routes.json must be valid");
+assert(routesJson.include.includes('/CONTEXTO_PROYECTO.md'), "_routes.json must block CONTEXTO_PROYECTO.md");
+assert(routesJson.include.includes('/google_apps_script_catalogo.js'), "_routes.json must block google_apps_script_catalogo.js");
+assert(!routesJson.include.includes('/'), "_routes.json must never intercept root /");
+assert(fs.existsSync(path.join(baseDir, 'functions/_middleware.js')), "functions/_middleware.js must exist");
+console.log("✓ Security hardening (XSS, CSP, HSTS, internal route protection) valid");
+
 console.log("\n==========================================");
-console.log(" ALL INTEGRITY & E2E CHECKS PASSED (5/5) ");
+console.log(" ALL INTEGRITY & E2E CHECKS PASSED (6/6) ");
 console.log("==========================================");

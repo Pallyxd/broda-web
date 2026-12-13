@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "include": [
+    "/CONTEXTO_PROYECTO.md",
+    "/README.md",
+    "/GUIA_CANVA_A_DRIVE.md",
+    "/GUIA_GOOGLE_SHEETS_SCRIPT.md",
+    "/GUIA_USUARIO.md",
+    "/google_apps_script_catalogo.js",
+    "/auto_renombrar_con_ia.py",
+    "/server.js",
+    "/vercel.json",
+    "/Iniciar_Local.bat",
+    "/Renombrar_Con_IA.bat",
+    "/generador-nombres",
+    "/generador-nombres.html",
+    "/tests/*"
+  ],
+  "exclude": []
+}

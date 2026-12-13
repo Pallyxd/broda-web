@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /generador-nombres
+Disallow: /tests/
+Disallow: /server.js
+Disallow: /google_apps_script_catalogo.js
+Disallow: /auto_renombrar_con_ia.py
+Disallow: /CONTEXTO_PROYECTO.md
+Disallow: /README.md
+Disallow: /GUIA_
 
 Sitemap: https://broda-peru.pages.dev/sitemap.xml

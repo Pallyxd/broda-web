@@ -75,6 +75,37 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /**
+   * Escapa caracteres especiales HTML para prevenir inyección XSS en plantillas
+   */
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /**
+   * Valida URLs de imagen permitiendo solo https:// o rutas relativas locales seguras
+   */
+  function sanitizeImageUrl(url) {
+    const raw = String(url ?? '').trim();
+    if (!raw) return '';
+    if (/[\s"'<>`]/.test(raw)) return '';
+    if (raw.startsWith('//')) return '';
+    if (raw.startsWith('assets/') || raw.startsWith('./assets/') || raw.startsWith('/assets/')) {
+      return raw;
+    }
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /**
    * Construye el enlace para WhatsApp
    */
   function createWhatsAppLink(message) {
@@ -123,12 +154,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
+  // Eventos CSP-safe para pestañas de Guía de Tallas (sin onclick inline en HTML)
+  const tabSizePoleraBtn = document.getElementById('tabSizePolera');
+  const tabSizePoloBtn = document.getElementById('tabSizePolo');
+  if (tabSizePoleraBtn) tabSizePoleraBtn.addEventListener('click', () => window.switchSizeGuide('polera'));
+  if (tabSizePoloBtn) tabSizePoloBtn.addEventListener('click', () => window.switchSizeGuide('polo'));
+
   /**
    * Modal de Zoom con soporte para alternar entre Polera, Polo y Solo Diseño
    */
   window.openZoom = function (imgUrl, title) {
     if (!modalOverlay || !modalImg) return;
-    modalImg.src = imgUrl;
+    const safeUrl = sanitizeImageUrl(imgUrl);
+    if (!safeUrl) return;
+    modalImg.src = safeUrl;
     modalImg.alt = title;
     if (modalTitle) modalTitle.textContent = title;
     if (modalViewTabs) modalViewTabs.style.display = 'none';
@@ -141,9 +180,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const currency = config.currency || 'S/.';
     const pPolera = Number(product.precioPolera) || 0;
     const pPolo = Number(product.precioPolo) || 0;
-    const imgPolera = product.imagenPolera || '';
-    const imgPolo = product.imagenPolo || '';
-    const imgDiseno = product.imagenDiseno || '';
+    const imgPolera = sanitizeImageUrl(product.imagenPolera);
+    const imgPolo = sanitizeImageUrl(product.imagenPolo);
+    const imgDiseno = sanitizeImageUrl(product.imagenDiseno);
 
     const views = [];
     if (pPolera > 0 && imgPolera) {
@@ -269,9 +308,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     filtered.forEach(product => {
       const pPolera = Number(product.precioPolera) || 0;
       const pPolo = Number(product.precioPolo) || 0;
-      const imgPolera = product.imagenPolera || '';
-      const imgPolo = product.imagenPolo || '';
-      const imgDiseno = product.imagenDiseno || '';
+      const imgPolera = sanitizeImageUrl(product.imagenPolera);
+      const imgPolo = sanitizeImageUrl(product.imagenPolo);
+      const imgDiseno = sanitizeImageUrl(product.imagenDiseno);
 
       const hasPolera = Boolean(imgPolera) && pPolera > 0;
       const hasPolo = Boolean(imgPolo) && pPolo > 0;
@@ -319,16 +358,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
       }
 
+      const safeCurrency = escapeHtml(currency);
+      const safeNombre = escapeHtml(product.nombre);
+      const safeSerie = escapeHtml(product.serie);
+      const safeSelectedColor = escapeHtml(selectedColor);
+      const safeSelectedSize = escapeHtml(selectedSize);
+
       // Selector de Prenda (Polera / Polo)
       const garmentSelectorHtml = `
         <div class="garment-selector" role="group" aria-label="Tipo de prenda">
           <button type="button" class="garment-btn ${selectedGarment === 'polera' ? 'active' : ''} ${!hasPolera ? 'is-unavailable' : ''}" data-garment="polera">
             <span>🧥 POLERA</span>
-            <span class="garment-btn-price">${hasPolera ? `${currency} ${pPolera}` : 'No disp.'}</span>
+            <span class="garment-btn-price">${hasPolera ? `${safeCurrency} ${pPolera}` : 'No disp.'}</span>
           </button>
           <button type="button" class="garment-btn ${selectedGarment === 'polo' ? 'active' : ''} ${!hasPolo ? 'is-unavailable' : ''}" data-garment="polo">
             <span>👕 POLO</span>
-            <span class="garment-btn-price">${hasPolo ? `${currency} ${pPolo}` : 'No disp.'}</span>
+            <span class="garment-btn-price">${hasPolo ? `${safeCurrency} ${pPolo}` : 'No disp.'}</span>
           </button>
         </div>
       `;
@@ -339,14 +384,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         const hex = getColorHex(c);
         const isWhite = hex.toUpperCase() === '#FFFFFF';
         const borderStyle = isWhite ? 'border: 1px solid #D4D4D8;' : '';
+        const safeColor = escapeHtml(c);
         colorsHtml += `
           <button 
             type="button" 
             class="color-swatch ${c === selectedColor ? 'active' : ''}" 
-            data-color="${c}"
+            data-color="${safeColor}"
             style="background-color: ${hex}; ${borderStyle}"
-            title="${c}"
-            aria-label="Color ${c}">
+            title="${safeColor}"
+            aria-label="Color ${safeColor}">
           </button>
         `;
       });
@@ -356,23 +402,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       defaultTallas.forEach(s => {
         const isXL = s.toUpperCase().includes('XL') || s.toLowerCase().includes('consultar');
         const displayLabel = isXL ? 'XL · Consultar' : s;
+        const safeSize = escapeHtml(s);
+        const safeDisplayLabel = escapeHtml(displayLabel);
         sizesHtml += `
           <button 
             type="button" 
             class="size-btn ${isXL ? 'size-consult' : ''} ${s === selectedSize ? 'active' : ''}" 
-            data-size="${s}"
-            title="${isXL ? 'Talla XL sujeta a consulta de stock' : 'Talla ' + s}">
-            ${displayLabel}
+            data-size="${safeSize}"
+            title="${isXL ? 'Talla XL sujeta a consulta de stock' : 'Talla ' + safeSize}">
+            ${safeDisplayLabel}
           </button>
         `;
       });
 
       const isAgotado = product.estado && product.estado.toLowerCase().includes('agotado');
+      const safeInitialImg = escapeHtml(getCurrentImage());
 
       card.innerHTML = `
         <div class="product-media">
           ${badgeHtml}
-          <img src="${getCurrentImage()}" alt="${product.nombre}" loading="lazy" class="card-main-img">
+          <img src="${safeInitialImg}" alt="${safeNombre}" loading="lazy" class="card-main-img">
           <div class="media-unavailable" style="display: none;">
             <div class="media-unavailable-box">
               <span class="media-unavailable-title">NO DISPONIBLE</span>
@@ -385,21 +434,21 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
         <div class="product-content">
-          <span class="product-serie">${product.serie}</span>
-          <h3 class="product-title">${product.nombre}</h3>
-          <div class="product-price"><span class="lbl-price">${currency} ${getCurrentPrice()}</span></div>
+          <span class="product-serie">${safeSerie}</span>
+          <h3 class="product-title">${safeNombre}</h3>
+          <div class="product-price"><span class="lbl-price">${safeCurrency} ${getCurrentPrice()}</span></div>
 
           ${garmentSelectorHtml}
 
           <div class="selector-group">
-            <span class="selector-label">Color: <strong class="lbl-color">${selectedColor}</strong></span>
+            <span class="selector-label">Color: <strong class="lbl-color">${safeSelectedColor}</strong></span>
             <div class="colors-container">
               ${colorsHtml}
             </div>
           </div>
 
           <div class="selector-group">
-            <span class="selector-label">Talla: <strong class="lbl-size">${selectedSize}</strong></span>
+            <span class="selector-label">Talla: <strong class="lbl-size">${safeSelectedSize}</strong></span>
             <div class="sizes-container">
               ${sizesHtml}
             </div>
