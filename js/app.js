@@ -701,11 +701,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (manualLock || showingUnavailable || garmentSlideIndices.length === 0) return;
         stopHoverSlider(false);
 
-        if (prefersReducedMotion) {
-          goToSlide(garmentSlideIndices[0], true);
-          return;
-        }
-
         card.classList.add('is-playing');
         garmentCursor = 0;
 

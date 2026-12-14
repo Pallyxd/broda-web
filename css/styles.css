@@ -567,13 +567,13 @@ button {
 }
 
 .media-slide.slide-diseno {
-  background: radial-gradient(circle at center, #FFFFFF 0%, #F2EFE6 100%);
+  background: var(--color-bone);
 }
 
 .media-slide.slide-diseno img {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
-  padding: 1.25rem;
+  padding: 0;
 }
 
 .product-card:hover .product-media img {
