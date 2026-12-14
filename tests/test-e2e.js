@@ -128,6 +128,11 @@ const appJs = fs.readFileSync(path.join(baseDir, 'js/app.js'), 'utf8');
 assert(appJs.includes('function escapeHtml('), "app.js must define escapeHtml");
 assert(appJs.includes('function sanitizeImageUrl('), "app.js must define sanitizeImageUrl");
 assert(appJs.includes("getElementById('tabSizePolera')"), "app.js must bind tabSizePolera click event");
+assert(appJs.includes('function getSortedSeries('), "app.js must sort series by design count");
+assert(appJs.includes('TOP_SERIES_LIMIT = 8'), "app.js must use Option A Top 8 + expandable filters");
+assert(appJs.includes('HOVER_SLIDE_INTERVAL_MS = 1800'), "app.js must slide garments every 1.8s on hover");
+assert(css.includes('.filter-chip-count') && css.includes('.filter-chip-more'), "styles.css must style count badges and expand button");
+assert(css.includes('.media-slider') && css.includes('.slide-label-pill') && css.includes('.slide-dots'), "styles.css must style card horizontal slider");
 
 const routesJson = JSON.parse(fs.readFileSync(path.join(baseDir, '_routes.json'), 'utf8'));
 assert(routesJson.version === 1 && Array.isArray(routesJson.include), "_routes.json must be valid");

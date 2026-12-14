@@ -430,18 +430,21 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
   margin-bottom: 3rem;
 }
 
 .filter-chip {
-  padding: 0.55rem 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 1.1rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1.5px solid var(--color-gray-300);
   background: var(--color-white);
@@ -452,13 +455,46 @@ button {
 .filter-chip:hover {
   border-color: var(--color-petro);
   color: var(--color-petro);
+  transform: translateY(-1px);
 }
 
 .filter-chip.active {
   background: var(--color-petro);
   color: var(--color-white);
   border-color: var(--color-petro);
-  box-shadow: 0 4px 12px rgba(12, 14, 214, 0.2);
+  box-shadow: 0 4px 12px rgba(12, 14, 214, 0.22);
+}
+
+.filter-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  background: var(--color-bone);
+  color: var(--color-gray-500);
+  transition: all var(--transition-fast);
+}
+
+.filter-chip.active .filter-chip-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--color-white);
+}
+
+.filter-chip-more {
+  border-style: dashed;
+  border-color: var(--color-petro);
+  color: var(--color-petro);
+  background: rgba(12, 14, 214, 0.05);
+}
+
+.filter-chip-more:hover {
+  background: rgba(12, 14, 214, 0.12);
 }
 
 /* Products Grid */
@@ -489,21 +525,169 @@ button {
 .product-media {
   position: relative;
   width: 100%;
+  height: 380px;
   background: var(--color-bone);
   overflow: hidden;
   cursor: zoom-in;
 }
 
+.media-slider-wrap {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.media-slider {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.media-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bone);
+  overflow: hidden;
+}
+
 .product-media img {
   width: 100%;
-  height: 380px;
+  height: 100%;
   object-fit: cover;
   object-position: top center;
   transition: transform 0.4s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.media-slide.slide-diseno {
+  background: radial-gradient(circle at center, #FFFFFF 0%, #F2EFE6 100%);
+}
+
+.media-slide.slide-diseno img {
+  object-fit: contain;
+  object-position: center;
+  padding: 1.25rem;
 }
 
 .product-card:hover .product-media img {
-  transform: scale(1.04);
+  transform: scale(1.03);
+}
+
+.slide-label-pill {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 4;
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 8, 48, 0.84);
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  transition: background var(--transition-fast);
+}
+
+.slide-label-pill.is-garment {
+  background: rgba(12, 14, 214, 0.92);
+}
+
+.hover-cue-pill {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-night);
+  border: 1px solid rgba(7, 8, 48, 0.12);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.product-card:hover .hover-cue-pill,
+.product-card.is-playing .hover-cue-pill,
+.product-card.is-locked .hover-cue-pill {
+  opacity: 0;
+}
+
+.slide-dots {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 8, 48, 0.54);
+  backdrop-filter: blur(6px);
+}
+
+.slide-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.45);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.slide-dot:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.slide-dot.active {
+  width: 20px;
+  background: var(--color-white);
+}
+
+.slide-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(12, 14, 214, 0.14);
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.product-card.is-playing .slide-progress-track {
+  opacity: 1;
+}
+
+.slide-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--color-petro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-slider {
+    transition: none;
+  }
 }
 
 .media-unavailable {
@@ -590,20 +774,22 @@ button {
 
 .zoom-hint {
   position: absolute;
-  bottom: 0.75rem;
+  top: 0.75rem;
   right: 0.75rem;
-  background: rgba(10, 10, 10, 0.75);
+  z-index: 4;
+  background: rgba(10, 10, 10, 0.78);
   color: var(--color-white);
   padding: 0.3rem 0.65rem;
   border-radius: var(--radius-pill);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-family: var(--font-mono);
   display: flex;
   align-items: center;
   gap: 0.35rem;
   backdrop-filter: blur(4px);
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(-4px);
+  pointer-events: none;
   transition: all var(--transition-fast);
 }
 

@@ -251,45 +251,128 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (e.key === 'Escape') closeZoom();
   });
 
+  let filtersExpanded = false;
+  const TOP_SERIES_LIMIT = 8;
+  const HOVER_INITIAL_DELAY_MS = 350;
+  const HOVER_SLIDE_INTERVAL_MS = 1800;
+  let activeCardCleanups = [];
+
   /**
-   * Renderizar pestañas dinámicas de series
+   * Agrupa y ordena las series de mayor a menor cantidad de diseños (empate alfabético)
+   */
+  function getSortedSeries(products) {
+    const countsMap = new Map();
+    products.forEach(p => {
+      const raw = (p.serie || '').trim();
+      if (!raw) return;
+      const key = raw.toUpperCase();
+      if (!countsMap.has(key)) {
+        countsMap.set(key, { name: raw, count: 0 });
+      }
+      countsMap.get(key).count += 1;
+    });
+    return Array.from(countsMap.values()).sort((a, b) =>
+      b.count - a.count || a.name.localeCompare(b.name, 'es')
+    );
+  }
+
+  /**
+   * Renderizar pestañas dinámicas de series ordenadas por popularidad (Opción A: Top 8 + Ver más)
    */
   function renderSeriesTabs() {
     if (!filterContainer) return;
     filterContainer.innerHTML = '';
 
-    const seriesSet = new Set();
-    allProducts.forEach(p => {
-      if (p.serie && p.serie.trim()) seriesSet.add(p.serie.trim());
-    });
+    const sortedSeries = getSortedSeries(allProducts);
 
-    const seriesList = ['TODOS', ...Array.from(seriesSet)];
-
-    seriesList.forEach(serie => {
+    function createSeriesChip(label, count, isActive) {
       const chip = document.createElement('button');
-      chip.className = `filter-chip ${serie === currentActiveSerie ? 'active' : ''}`;
-      chip.textContent = serie;
+      chip.className = `filter-chip ${isActive ? 'active' : ''}`.trim();
       chip.setAttribute('type', 'button');
+      chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = label;
+      chip.appendChild(nameSpan);
+
+      const countSpan = document.createElement('span');
+      countSpan.className = 'filter-chip-count';
+      countSpan.textContent = String(count);
+      chip.appendChild(countSpan);
 
       chip.addEventListener('click', () => {
-        currentActiveSerie = serie;
-        document.querySelectorAll('#seriesFilters .filter-chip').forEach(el => el.classList.remove('active'));
-        chip.classList.add('active');
+        currentActiveSerie = label;
+        renderSeriesTabs();
         renderProducts();
       });
+      return chip;
+    }
 
-      filterContainer.appendChild(chip);
+    // 1. Chip TODOS
+    filterContainer.appendChild(
+      createSeriesChip('TODOS', allProducts.length, currentActiveSerie === 'TODOS')
+    );
+
+    // 2. Top 8 más populares (o todas si está desplegado)
+    const visibleSeries = filtersExpanded
+      ? sortedSeries
+      : sortedSeries.slice(0, TOP_SERIES_LIMIT);
+
+    // Si hay una serie activa fuera del Top 8 y está contraído, mantenerla visible
+    if (!filtersExpanded && currentActiveSerie !== 'TODOS') {
+      const isVisible = visibleSeries.some(
+        s => s.name.toUpperCase() === currentActiveSerie.toUpperCase()
+      );
+      if (!isVisible) {
+        const activeEntry = sortedSeries.find(
+          s => s.name.toUpperCase() === currentActiveSerie.toUpperCase()
+        );
+        if (activeEntry) visibleSeries.push(activeEntry);
+      }
+    }
+
+    visibleSeries.forEach(entry => {
+      const isActive = currentActiveSerie.toUpperCase() === entry.name.toUpperCase();
+      filterContainer.appendChild(createSeriesChip(entry.name, entry.count, isActive));
     });
+
+    // 3. Botón desplegable "+ N series más" / "▲ Menos series"
+    const remainingCount = sortedSeries.length - TOP_SERIES_LIMIT;
+    if (remainingCount > 0) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'filter-chip filter-chip-more';
+      moreBtn.setAttribute('aria-expanded', filtersExpanded ? 'true' : 'false');
+      moreBtn.textContent = filtersExpanded
+        ? '▲ Menos series'
+        : `+ ${remainingCount} series más`;
+      moreBtn.addEventListener('click', () => {
+        filtersExpanded = !filtersExpanded;
+        renderSeriesTabs();
+      });
+      filterContainer.appendChild(moreBtn);
+    }
   }
 
   /**
-   * Renderizar catálogo de productos filtrado con selector Polera / Polo / Solo Diseño
+   * Renderizar catálogo de productos filtrado:
+   * - Estado estático: muestra primero Solo Diseño (si existe)
+   * - Hover: desliza horizontalmente cada 1.8s alternando Polera ↔ Polo
    */
   function renderProducts() {
     if (!productsContainer) return;
+
+    // Limpiar timers de tarjetas previas al cambiar de filtro
+    activeCardCleanups.forEach(fn => {
+      try { fn(); } catch (_) {}
+    });
+    activeCardCleanups = [];
     productsContainer.innerHTML = '';
 
     const currency = config.currency || 'S/.';
+    const prefersReducedMotion = Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
     const filtered = currentActiveSerie === 'TODOS'
       ? allProducts
       : allProducts.filter(p => p.serie.trim().toUpperCase() === currentActiveSerie.toUpperCase());
@@ -315,9 +398,48 @@ document.addEventListener('DOMContentLoaded', async () => {
       const hasPolera = Boolean(imgPolera) && pPolera > 0;
       const hasPolo = Boolean(imgPolo) && pPolo > 0;
 
-      // Estado local de la tarjeta (selecciona por defecto la prenda que sí tenga imagen)
-      let selectedGarment = imgPolera ? 'polera' : (imgPolo ? 'polo' : 'polera');
-      let currentViewMode = 'prenda'; // 'prenda' | 'diseno'
+      // Construir slides en orden: 0 = Solo Diseño (estático), luego Polera y Polo disponibles
+      const slides = [];
+      if (imgDiseno) {
+        slides.push({
+          key: 'diseno',
+          label: '🔍 Solo Diseño',
+          url: imgDiseno,
+          isGarment: false
+        });
+      }
+      if (hasPolera) {
+        slides.push({
+          key: 'polera',
+          label: `🧥 Polera · ${currency} ${pPolera}`,
+          url: imgPolera,
+          isGarment: true
+        });
+      }
+      if (hasPolo) {
+        slides.push({
+          key: 'polo',
+          label: `👕 Polo · ${currency} ${pPolo}`,
+          url: imgPolo,
+          isGarment: true
+        });
+      }
+      // Respaldo si no tiene diseño ni precio > 0 pero sí alguna foto
+      if (slides.length === 0 && imgPolera) {
+        slides.push({ key: 'polera', label: '🧥 Polera', url: imgPolera, isGarment: true });
+      } else if (slides.length === 0 && imgPolo) {
+        slides.push({ key: 'polo', label: '👕 Polo', url: imgPolo, isGarment: true });
+      }
+
+      const garmentSlideIndices = slides
+        .map((s, idx) => (s.isGarment ? idx : -1))
+        .filter(idx => idx >= 0);
+
+      // Estado local de la tarjeta
+      let selectedGarment = hasPolera ? 'polera' : (hasPolo ? 'polo' : 'polera');
+      let currentSlideIdx = 0;
+      let manualLock = false;
+      let showingUnavailable = slides.length === 0;
       let selectedColor = product.colores[0] || 'Negro';
       const defaultTallas = (Array.isArray(product.tallas) && product.tallas.length > 0)
         ? product.tallas
@@ -326,13 +448,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       function getCurrentPrice() {
         return selectedGarment === 'polo' ? pPolo : pPolera;
-      }
-
-      function getCurrentImage() {
-        if (currentViewMode === 'diseno' && imgDiseno) {
-          return imgDiseno;
-        }
-        return selectedGarment === 'polo' ? imgPolo : imgPolera;
       }
 
       const card = document.createElement('article');
@@ -347,22 +462,42 @@ document.addEventListener('DOMContentLoaded', async () => {
         badgeHtml = `<span class="product-badge badge-soldout">AGOTADO</span>`;
       }
 
-      // Controles flotantes de vista (Prenda vs Solo Diseño) si existe imagenDiseno
-      let viewControlsHtml = '';
-      if (imgDiseno) {
-        viewControlsHtml = `
-          <div class="media-view-controls">
-            <button type="button" class="view-pill active" data-view="prenda">👕 Prenda</button>
-            <button type="button" class="view-pill" data-view="diseno">🔍 Solo Diseño</button>
-          </div>
-        `;
-      }
-
       const safeCurrency = escapeHtml(currency);
       const safeNombre = escapeHtml(product.nombre);
       const safeSerie = escapeHtml(product.serie);
       const safeSelectedColor = escapeHtml(selectedColor);
       const safeSelectedSize = escapeHtml(selectedSize);
+
+      // Slides HTML (todas las imágenes con loading="lazy" para rendimiento con 90+ productos)
+      const slidesHtml = slides.map((s, idx) => `
+        <div class="media-slide ${s.key === 'diseno' ? 'slide-diseno' : 'slide-garment'}" data-slide-key="${escapeHtml(s.key)}">
+          <img
+            src="${escapeHtml(s.url)}"
+            alt="${safeNombre} - ${escapeHtml(s.label)}"
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            class="${idx === 0 ? 'card-main-img' : 'card-slide-img'}">
+        </div>
+      `).join('');
+
+      const dotsHtml = slides.length > 1
+        ? `<div class="slide-dots" role="tablist" aria-label="Vistas de ${safeNombre}">
+            ${slides.map((s, idx) => `
+              <button
+                type="button"
+                class="slide-dot ${idx === 0 ? 'active' : ''}"
+                data-slide-idx="${idx}"
+                title="${escapeHtml(s.label)}"
+                aria-label="${escapeHtml(s.label)}">
+              </button>
+            `).join('')}
+          </div>`
+        : '';
+
+      const hoverCueHtml = (slides.length > 1 && slides[0].key === 'diseno' && garmentSlideIndices.length > 0)
+        ? `<div class="hover-cue-pill">Ver en prenda ▸</div>`
+        : '';
 
       // Selector de Prenda (Polera / Polo)
       const garmentSelectorHtml = `
@@ -416,21 +551,29 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
 
       const isAgotado = product.estado && product.estado.toLowerCase().includes('agotado');
-      const safeInitialImg = escapeHtml(getCurrentImage());
 
       card.innerHTML = `
         <div class="product-media">
           ${badgeHtml}
-          <img src="${safeInitialImg}" alt="${safeNombre}" loading="lazy" class="card-main-img">
+          ${hoverCueHtml}
+          <div class="media-slider-wrap">
+            <div class="media-slider">
+              ${slidesHtml}
+            </div>
+          </div>
           <div class="media-unavailable" style="display: none;">
             <div class="media-unavailable-box">
               <span class="media-unavailable-title">NO DISPONIBLE</span>
               <span class="media-unavailable-sub">Sin imagen para esta presentación</span>
             </div>
           </div>
-          ${viewControlsHtml}
+          <div class="slide-label-pill"></div>
+          ${dotsHtml}
           <div class="zoom-hint">
             <span>Ampliar</span> 🔍
+          </div>
+          <div class="slide-progress-track">
+            <div class="slide-progress-bar"></div>
           </div>
         </div>
         <div class="product-content">
@@ -463,7 +606,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `;
 
-      const mainImg = card.querySelector('.card-main-img');
+      const sliderWrap = card.querySelector('.media-slider-wrap');
+      const sliderEl = card.querySelector('.media-slider');
+      const slideImgs = card.querySelectorAll('.media-slide img');
+      const labelPill = card.querySelector('.slide-label-pill');
+      const dotBtns = card.querySelectorAll('.slide-dot');
+      const progressBar = card.querySelector('.slide-progress-bar');
       const unavailableBox = card.querySelector('.media-unavailable');
       const zoomHint = card.querySelector('.zoom-hint');
       const mediaBox = card.querySelector('.product-media');
@@ -473,35 +621,127 @@ document.addEventListener('DOMContentLoaded', async () => {
       const waLink = card.querySelector('.btn-order-wa');
       const waBtnText = card.querySelector('.wa-btn-text');
       const garmentBtns = card.querySelectorAll('.garment-btn');
-      const viewPills = card.querySelectorAll('.view-pill');
       const colorBtns = card.querySelectorAll('.color-swatch');
       const sizeBtns = card.querySelectorAll('.size-btn');
 
-      function setMediaState(hasImage) {
-        if (mainImg) mainImg.style.display = hasImage ? 'block' : 'none';
-        if (unavailableBox) unavailableBox.style.display = hasImage ? 'none' : 'flex';
-        if (zoomHint) zoomHint.style.display = hasImage ? '' : 'none';
-        if (mediaBox) mediaBox.style.cursor = hasImage ? 'zoom-in' : 'default';
+      let initialHoverTimer = null;
+      let cycleHoverTimer = null;
+      let garmentCursor = 0;
+
+      function setMediaVisible(visible) {
+        if (sliderWrap) sliderWrap.style.display = visible ? 'block' : 'none';
+        if (unavailableBox) unavailableBox.style.display = visible ? 'none' : 'flex';
+        if (labelPill) labelPill.style.display = visible && slides.length > 0 ? '' : 'none';
+        if (zoomHint) zoomHint.style.display = visible ? '' : 'none';
+        if (mediaBox) mediaBox.style.cursor = visible ? 'zoom-in' : 'default';
       }
 
-      if (mainImg) {
-        mainImg.addEventListener('error', () => {
-          setMediaState(false);
+      slideImgs.forEach((imgEl, idx) => {
+        imgEl.addEventListener('error', () => {
+          if (idx === currentSlideIdx && !showingUnavailable) {
+            setMediaVisible(false);
+          }
         });
+      });
+
+      function animateProgress(durationMs) {
+        if (!progressBar || prefersReducedMotion) return;
+        progressBar.style.transition = 'none';
+        progressBar.style.width = '0%';
+        void progressBar.offsetWidth;
+        progressBar.style.transition = `width ${durationMs}ms linear`;
+        progressBar.style.width = '100%';
       }
 
-      function updateCardUI() {
-        const currentImgUrl = getCurrentImage();
+      function resetProgress() {
+        if (!progressBar) return;
+        progressBar.style.transition = 'none';
+        progressBar.style.width = '0%';
+      }
+
+      function goToSlide(idx, syncGarmentSelection = true) {
+        if (idx < 0 || idx >= slides.length) return;
+        currentSlideIdx = idx;
+        showingUnavailable = false;
+        setMediaVisible(true);
+
+        if (sliderEl) {
+          sliderEl.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+        }
+
+        const slide = slides[idx];
+        if (labelPill) {
+          labelPill.textContent = slide.label;
+          labelPill.classList.toggle('is-garment', slide.isGarment);
+        }
+        dotBtns.forEach((d, i) => d.classList.toggle('active', i === idx));
+
+        if (syncGarmentSelection && slide.isGarment) {
+          selectedGarment = slide.key;
+          garmentBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-garment') === selectedGarment));
+        }
+
+        updatePurchaseUI();
+      }
+
+      function stopHoverSlider(resetToDesign = true) {
+        clearTimeout(initialHoverTimer);
+        clearInterval(cycleHoverTimer);
+        initialHoverTimer = null;
+        cycleHoverTimer = null;
+        card.classList.remove('is-playing');
+        resetProgress();
+
+        if (resetToDesign && !manualLock && slides.length > 0 && slides[0].key === 'diseno') {
+          goToSlide(0, false);
+        }
+      }
+
+      function startHoverSlider() {
+        if (manualLock || showingUnavailable || garmentSlideIndices.length === 0) return;
+        stopHoverSlider(false);
+
+        if (prefersReducedMotion) {
+          goToSlide(garmentSlideIndices[0], true);
+          return;
+        }
+
+        card.classList.add('is-playing');
+        garmentCursor = 0;
+
+        // Desliza rápido a la primera prenda disponible al pasar el mouse
+        animateProgress(HOVER_INITIAL_DELAY_MS);
+        initialHoverTimer = setTimeout(() => {
+          goToSlide(garmentSlideIndices[garmentCursor], true);
+
+          // Si tiene Polera y Polo, alterna solo entre Polera ↔ Polo cada 1.8s
+          if (garmentSlideIndices.length > 1) {
+            animateProgress(HOVER_SLIDE_INTERVAL_MS);
+            cycleHoverTimer = setInterval(() => {
+              garmentCursor = (garmentCursor + 1) % garmentSlideIndices.length;
+              goToSlide(garmentSlideIndices[garmentCursor], true);
+              animateProgress(HOVER_SLIDE_INTERVAL_MS);
+            }, HOVER_SLIDE_INTERVAL_MS);
+          } else {
+            // Solo 1 prenda disponible: se queda fija en esa prenda durante el hover
+            card.classList.remove('is-playing');
+            resetProgress();
+          }
+        }, HOVER_INITIAL_DELAY_MS);
+      }
+
+      activeCardCleanups.push(() => {
+        clearTimeout(initialHoverTimer);
+        clearInterval(cycleHoverTimer);
+      });
+
+      function updatePurchaseUI() {
         const priceVal = getCurrentPrice();
         const garmentImgUrl = selectedGarment === 'polo' ? imgPolo : imgPolera;
         const isGarmentAvailable = Boolean(garmentImgUrl) && priceVal > 0;
 
-        if (currentImgUrl) {
-          if (mainImg) mainImg.src = currentImgUrl;
-          setMediaState(true);
-        } else {
-          if (mainImg) mainImg.removeAttribute('src');
-          setMediaState(false);
+        if (showingUnavailable) {
+          setMediaVisible(false);
         }
 
         if (lblPrice) {
@@ -538,36 +778,78 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       }
 
-      // Clic en la imagen abre el modal con pestañas (Polera / Polo / Solo Diseño)
+      // Hover en escritorio: desliza del Diseño → alterna Polera ↔ Polo cada 1.8s
+      card.addEventListener('mouseenter', () => startHoverSlider());
+      card.addEventListener('mouseleave', () => stopHoverSlider(true));
+
+      // Swipe táctil en celular sobre el área de la imagen
+      let touchStartX = 0;
+      let didSwipe = false;
       if (mediaBox) {
+        mediaBox.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            didSwipe = false;
+          }
+        }, { passive: true });
+
+        mediaBox.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || e.changedTouches.length !== 1 || slides.length <= 1) return;
+          const deltaX = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(deltaX) > 35) {
+            didSwipe = true;
+            stopHoverSlider(false);
+            const nextIdx = deltaX < 0
+              ? (currentSlideIdx + 1) % slides.length
+              : (currentSlideIdx - 1 + slides.length) % slides.length;
+            manualLock = slides[nextIdx].isGarment;
+            card.classList.toggle('is-locked', manualLock);
+            goToSlide(nextIdx, true);
+          }
+        }, { passive: true });
+
+        // Clic en la imagen abre el modal exactamente en la vista visible
         mediaBox.addEventListener('click', (e) => {
-          if (e.target.closest('.view-pill')) return;
-          if (!getCurrentImage()) return;
-          const activeModalView = currentViewMode === 'diseno' ? 'diseno' : selectedGarment;
-          window.openProductModal(product, activeModalView);
+          if (didSwipe) {
+            didSwipe = false;
+            return;
+          }
+          if (e.target.closest('.slide-dot')) return;
+          if (showingUnavailable || slides.length === 0) return;
+          const activeSlide = slides[currentSlideIdx] || slides[0];
+          window.openProductModal(product, activeSlide.key);
         });
       }
+
+      // Clic en puntitos indicadores
+      dotBtns.forEach((dot, idx) => {
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopHoverSlider(false);
+          const targetSlide = slides[idx];
+          manualLock = Boolean(targetSlide && targetSlide.isGarment);
+          card.classList.toggle('is-locked', manualLock);
+          goToSlide(idx, true);
+        });
+      });
 
       // Eventos de selector de prenda (Polera vs Polo)
       garmentBtns.forEach(btn => {
         btn.addEventListener('click', () => {
+          stopHoverSlider(false);
           selectedGarment = btn.getAttribute('data-garment');
-          currentViewMode = 'prenda';
+          manualLock = true;
+          card.classList.add('is-locked');
           garmentBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          viewPills.forEach(vp => vp.classList.toggle('active', vp.getAttribute('data-view') === 'prenda'));
-          updateCardUI();
-        });
-      });
 
-      // Eventos de vista (Prenda vs Solo Diseño)
-      viewPills.forEach(pill => {
-        pill.addEventListener('click', (e) => {
-          e.stopPropagation();
-          currentViewMode = pill.getAttribute('data-view');
-          viewPills.forEach(vp => vp.classList.remove('active'));
-          pill.classList.add('active');
-          updateCardUI();
+          const targetIdx = slides.findIndex(s => s.key === selectedGarment);
+          if (targetIdx >= 0) {
+            goToSlide(targetIdx, false);
+          } else {
+            showingUnavailable = true;
+            updatePurchaseUI();
+          }
         });
       });
 
@@ -578,7 +860,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           colorBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           if (lblColor) lblColor.textContent = selectedColor;
-          updateCardUI();
+          updatePurchaseUI();
         });
       });
 
@@ -589,11 +871,17 @@ document.addEventListener('DOMContentLoaded', async () => {
           sizeBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           if (lblSize) lblSize.textContent = selectedSize;
-          updateCardUI();
+          updatePurchaseUI();
         });
       });
 
-      updateCardUI();
+      // Estado inicial estático: Solo Diseño (slide 0) + precio/WhatsApp listos para la prenda principal
+      if (slides.length > 0) {
+        goToSlide(0, false);
+      } else {
+        showingUnavailable = true;
+        updatePurchaseUI();
+      }
       productsContainer.appendChild(card);
     });
   }
