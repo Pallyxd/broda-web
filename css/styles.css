@@ -1528,3 +1528,45 @@ button {
     height: 52px;
   }
 }
+
+/* ---------------- Custom Anime Katana Cursor (Solo Escritorio / Mouse) ---------------- */
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: url('../assets/images/cursor-katana.png') 3 1, auto;
+  }
+
+  a,
+  button,
+  [role="button"],
+  .btn-pill,
+  .btn-order-wa,
+  .filter-chip,
+  .garment-btn,
+  .color-swatch,
+  .size-btn,
+  .slide-dot,
+  .faq-header,
+  .social-link,
+  .marquee-item,
+  .modal-close-btn,
+  .modal-tab-btn,
+  .floating-whatsapp,
+  .product-media {
+    cursor: url('../assets/images/cursor-katana-pointer.png') 3 1, pointer;
+  }
+
+  .media-unavailable {
+    cursor: url('../assets/images/cursor-katana.png') 3 1, default;
+  }
+
+  button:disabled,
+  .btn-order-wa.disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  textarea {
+    cursor: text;
+  }
+}

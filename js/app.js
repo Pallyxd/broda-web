@@ -633,7 +633,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (unavailableBox) unavailableBox.style.display = visible ? 'none' : 'flex';
         if (labelPill) labelPill.style.display = visible && slides.length > 0 ? '' : 'none';
         if (zoomHint) zoomHint.style.display = visible ? '' : 'none';
-        if (mediaBox) mediaBox.style.cursor = visible ? 'zoom-in' : 'default';
+        if (mediaBox) mediaBox.style.cursor = visible ? '' : 'default';
       }
 
       slideImgs.forEach((imgEl, idx) => {

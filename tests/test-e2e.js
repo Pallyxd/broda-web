@@ -133,6 +133,9 @@ assert(appJs.includes('TOP_SERIES_LIMIT = 8'), "app.js must use Option A Top 8 +
 assert(appJs.includes('HOVER_SLIDE_INTERVAL_MS = 1800'), "app.js must slide garments every 1.8s on hover");
 assert(css.includes('.filter-chip-count') && css.includes('.filter-chip-more'), "styles.css must style count badges and expand button");
 assert(css.includes('.media-slider') && css.includes('.slide-label-pill') && css.includes('.slide-dots'), "styles.css must style card horizontal slider");
+assert(fs.existsSync(path.join(baseDir, 'assets/images/cursor-katana.png')), "cursor-katana.png must exist");
+assert(fs.existsSync(path.join(baseDir, 'assets/images/cursor-katana-pointer.png')), "cursor-katana-pointer.png must exist");
+assert(css.includes('cursor-katana.png') && css.includes('cursor-katana-pointer.png'), "styles.css must apply custom katana cursors");
 
 const routesJson = JSON.parse(fs.readFileSync(path.join(baseDir, '_routes.json'), 'utf8'));
 assert(routesJson.version === 1 && Array.isArray(routesJson.include), "_routes.json must be valid");
